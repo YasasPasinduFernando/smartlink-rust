@@ -114,6 +114,12 @@ impl AnalyticsPage {
     }
 }
 
+impl Default for AnalyticsPage {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 fn usage_points(usage: &serde_json::Value) -> Vec<f64> {
     if let Some(arr) = usage.get("daily").and_then(|v| v.as_array()) {
         return arr

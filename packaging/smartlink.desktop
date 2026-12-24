@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SmartLink
+GenericName=Network Switcher
+Comment=Intelligent Wi-Fi / tether switching (GUI talks to smartlink-daemon)
+Exec=smartlink-gui
+Icon=smartlink
+Terminal=false
+Categories=Network;System;
+Keywords=wifi;network;5g;tether;smartlink;
+StartupNotify=true
+# Daemon is separate — this only starts the GTK client.
+X-GNOME-UsesNotifications=false

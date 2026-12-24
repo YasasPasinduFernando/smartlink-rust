@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SmartLink">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f6feb"/>
+      <stop offset="100%" stop-color="#2ea043"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0d1117"/>
+  <path d="M24 78c18-28 62-28 80 0" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M40 92c12-16 36-16 48 0" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="64" cy="104" r="8" fill="#2ea043"/>
+  <path d="M70 42c10 4 18 14 20 26" fill="none" stroke="#58a6ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M58 36c16 2 30 14 34 30" fill="none" stroke="#58a6ff" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+</svg>

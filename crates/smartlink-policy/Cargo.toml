@@ -1,0 +1,18 @@
+[package]
+name = "smartlink-policy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Intelligent switching policy engine for SmartLink"
+
+[dependencies]
+smartlink-core = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+uuid = { workspace = true, features = ["v5"] }

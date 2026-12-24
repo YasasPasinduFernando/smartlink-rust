@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/smartlink-core",
+    "crates/smartlink-policy",
+    "crates/smartlink-network",
+    "crates/smartlink-monitor",
+    "crates/smartlink-storage",
+    "crates/smartlink-ipc",
+    "crates/smartlink-daemon",
+    "crates/smartlink-cli",
+    "crates/smartlink-gui",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.2.0-alpha.1"
+authors = ["SmartLink Contributors"]
+
+[workspace.dependencies]
+smartlink-core = { path = "crates/smartlink-core" }
+smartlink-policy = { path = "crates/smartlink-policy" }
+smartlink-network = { path = "crates/smartlink-network" }
+smartlink-monitor = { path = "crates/smartlink-monitor" }
+smartlink-storage = { path = "crates/smartlink-storage" }
+smartlink-ipc = { path = "crates/smartlink-ipc" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["serde", "v4", "v5"] }
+toml = "0.8"
+directories = "5"
+tokio = { version = "1", features = ["net", "time", "rt", "macros", "sync"] }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "tokio"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+tempfile = "3"
+libc = "0.2"
+clap = { version = "4", features = ["derive"] }
+futures-util = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

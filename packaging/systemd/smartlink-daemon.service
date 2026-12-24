@@ -1,0 +1,25 @@
+[Unit]
+Description=SmartLink intelligent network switching daemon
+Documentation=https://github.com/YasasPasinduFernando/smartlink-rust
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+# Type=simple — no sd_notify READY=1 required. The daemon listens on the
+# XDG runtime Unix socket as soon as startup succeeds.
+Type=simple
+ExecStart=%h/.local/bin/smartlink-daemon
+Restart=on-failure
+RestartSec=5
+
+# Safe defaults: without --live the daemon starts in simulation mode.
+# Dry-run NM discovery (no mutations):
+# ExecStart=%h/.local/bin/smartlink-daemon --dry-run
+#
+# LIVE mutations (also requires dry_run=false in ~/.config/smartlink/settings.toml):
+# ExecStart=%h/.local/bin/smartlink-daemon --live
+
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,22 @@
+Source: smartlink
+Section: net
+Priority: optional
+Maintainer: SmartLink Contributors <noreply@example.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc,
+               pkg-config,
+               libgtk-4-dev,
+               libglib2.0-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/YasasPasinduFernando/smartlink-rust
+Rules-Requires-Root: no
+
+Package: smartlink
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, network-manager, libgtk-4-1
+Description: Intelligent Network Manager for Linux
+ SmartLink prefers unlimited Wi-Fi when performance is acceptable and
+ uses limited mobile data only as a last resort. Includes a background
+ daemon, CLI, and GTK4 client. Defaults to simulation / dry-run; live
+ NetworkManager mutations require explicit opt-in.

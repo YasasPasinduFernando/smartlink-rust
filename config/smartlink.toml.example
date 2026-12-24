@@ -1,0 +1,43 @@
+# SmartLink example configuration
+# Copy to: ~/.config/smartlink/settings.toml
+#
+# Fields mirror AppConfig in crates/smartlink-core/src/config.rs.
+#
+# Safety: dry_run defaults to true. Live NetworkManager mutations require
+# both dry_run = false AND starting the daemon with --live.
+
+theme = "dark"                 # light | dark | system
+start_minimized = false
+autostart = false
+notifications_enabled = true
+
+# Prefer dry-run / simulation unless you intentionally enable live switching.
+dry_run = true
+simulation_mode = false
+
+[monitoring]
+interval_seconds = 15.0
+lightweight_check_interval_seconds = 5.0
+capacity_sample_interval_seconds = 120.0
+capacity_sample_max_bytes = 128000
+measurement_stale_after_seconds = 90.0
+minimize_tests_on_limited = true
+
+[switching]
+min_acceptable_mbps = 7.0
+preferred_target_mbps = 20.0
+recovery_threshold_mbps = 10.0
+consecutive_poor = 3
+consecutive_healthy = 2
+cooldown_seconds = 30.0
+switch_timeout_seconds = 25.0
+accelerated_failover_seconds = 5.0
+hysteresis_mbps = 2.0
+stability_window = 5
+
+[data_budget]
+billing_reset_day = 1
+warn_at_pct = [50, 75, 90, 100]
+track_local_counters = true
+distinguish_from_isp_billing = true
+emergency_override = false

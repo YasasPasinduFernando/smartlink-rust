@@ -67,6 +67,12 @@ pub fn build_ui(app: &Application) {
     stack.add_titled(analytics.widget(), Some("analytics"), "Analytics");
     stack.add_titled(settings.widget(), Some("settings"), "Settings");
 
+    if let Ok(page) = std::env::var("SMARTLINK_INITIAL_PAGE") {
+        if matches!(page.as_str(), "dashboard" | "networks" | "analytics" | "settings") {
+            stack.set_visible_child_name(&page);
+        }
+    }
+
     let feedback = Label::new(None);
     feedback.set_halign(gtk4::Align::Start);
     feedback.set_margin_start(16);

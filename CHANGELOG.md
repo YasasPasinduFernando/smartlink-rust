@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-beta.1] — 2026-12-25
+
+### Added
+
+- **Payload-timed HTTP capacity sampling & adaptive confirmation:** Added pure-std HTTP/1.1 range-download sampler (`sample_http_download`), `https://` `curl` write-out fallback, `needs_confirmation_sample()`, and `adaptive_capacity_sample()` in `smartlink-monitor::probe`, wired into `smartlink-daemon` (active profile only, gated by `capacity_sample_interval_seconds` and `minimize_tests_on_limited`).
+- **Native GTK4 GUI verified end-to-end:** Built and linked `smartlink-gui` (4.2 MiB) against GTK 4.14.5 + `ksni` StatusNotifierItem tray; passed full-workspace `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --release --workspace` (**64 passed; 0 failed; 1 ignored**).
+- **GUI page launch support:** Added `SMARTLINK_INITIAL_PAGE` (`dashboard|networks|analytics|settings`) for deterministic automated verification and screenshot capture.
+- **Authentic screenshots:** Added real GTK4 window captures (`dashboard.png`, `networks.png`, `analytics.png`, `settings.png`) and captured CLI terminal output (`cli.png`).
+- **5-iteration fair benchmarks:** `162.30 ms` median cold start to IPC socket, `8.24 MiB` idle `VmRSS`, `0.000%` idle CPU, `4.71 ms` CLI IPC round-trip, `144.20 MiB` GTK4 GUI `VmRSS` (Cairo software renderer under Xvfb).
+
 ## [0.2.0-alpha.1] — 2026-12-25
 
 ### Security

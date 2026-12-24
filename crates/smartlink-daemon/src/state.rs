@@ -29,6 +29,7 @@ pub struct DaemonState {
     pub last_decision_detail: String,
     pub suspended: bool,
     pub probes_paused: bool,
+    pub last_capacity_probe_at: Option<Instant>,
     pub shutdown: Arc<Notify>,
     pub shutting_down: bool,
 }
@@ -65,6 +66,7 @@ impl DaemonState {
             last_decision_detail: String::new(),
             suspended: false,
             probes_paused: false,
+            last_capacity_probe_at: None,
             shutdown,
             shutting_down: false,
         }
@@ -146,13 +148,47 @@ impl DaemonState {
                 map.insert(p.id, m);
                 continue;
             }
-            let mut m = self.monitor.probe_reachability(
-                p.id,
-                p.interface.clone(),
-                "1.1.1.1",
-                443,
-                std::time::Duration::from_secs(2),
-            );
+            let mut m = if !vpn_active
+                && !(p.is_limited() && self.config.monitoring.minimize_tests_on_limited)
+                && self.last_capacity_probe_at.is_none_or(|t| {
+                    t.elapsed().as_secs_f64()
+                        >= self
+                            .config
+                            .monitoring
+                            .capacity_sample_interval_seconds
+                            .max(1.0)
+                }) {
+                self.last_capacity_probe_at = Some(Instant::now());
+                let url = std::env::var("SMARTLINK_CAPACITY_URL")
+                    .unwrap_or_else(|_| "https://speed.cloudflare.com/__down?bytes=2000000".into());
+                let cap = self.config.monitoring.capacity_sample_max_bytes;
+                let sample = smartlink_monitor::adaptive_capacity_sample(
+                    &url,
+                    cap,
+                    cap.saturating_mul(3).min(512_000),
+                    p.is_limited(),
+                    self.config.switching.min_acceptable_mbps,
+                    self.config.switching.recovery_threshold_mbps,
+                    std::time::Duration::from_secs(10),
+                );
+                let mut meas = NetworkMeasurement::new(p.id);
+                meas.interface = p.interface.clone();
+                meas.download_mbps = sample.download_mbps;
+                meas.latency_ms = sample.latency_ms;
+                meas.reachability = sample.reachability;
+                meas.is_capacity_estimate = sample.download_mbps.is_some();
+                meas.bytes_consumed_by_test = sample.bytes_consumed;
+                meas.notes = sample.notes;
+                self.monitor.record(meas)
+            } else {
+                self.monitor.probe_reachability(
+                    p.id,
+                    p.interface.clone(),
+                    "1.1.1.1",
+                    443,
+                    std::time::Duration::from_secs(2),
+                )
+            };
             if vpn_active {
                 m.notes = "reachability probe (VPN default route active; no route changes)".into();
             }

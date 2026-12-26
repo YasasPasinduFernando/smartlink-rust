@@ -1247,7 +1247,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "smartlink-cli"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "clap",
@@ -1261,7 +1261,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-core"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "directories",
@@ -1274,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-daemon"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "clap",
@@ -1297,7 +1297,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-gui"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "glib",
@@ -1315,7 +1315,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-ipc"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "libc",
  "serde",
@@ -1330,9 +1330,10 @@ dependencies = [
 
 [[package]]
 name = "smartlink-monitor"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
+ "libc",
  "serde",
  "smartlink-core",
  "thiserror 2.0.21",
@@ -1343,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-network"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "serde",
@@ -1357,7 +1358,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-policy"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "serde",
@@ -1369,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "smartlink-storage"
-version = "0.2.0-beta.1"
+version = "0.2.1-beta.1"
 dependencies = [
  "chrono",
  "rusqlite",

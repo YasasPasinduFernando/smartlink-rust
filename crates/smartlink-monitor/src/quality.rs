@@ -86,7 +86,7 @@ impl<P: ReachabilityProbe> QualityMonitor<P> {
     ) -> NetworkMeasurement {
         let (state, latency) = self
             .probe
-            .probe_sync(host, port, timeout)
+            .probe_on_interface_sync(host, port, interface.as_deref(), timeout)
             .unwrap_or((ReachabilityState::Unknown, None));
         let mut m = NetworkMeasurement::new(connection_id);
         m.interface = interface;

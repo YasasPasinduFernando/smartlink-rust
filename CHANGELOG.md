@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1-beta.1] — 2026-12-27
+
+### Fixed (Prompted by Yash Parmar's Community Report)
+
+- **Strict interface binding across all Rust probes:** Audited `smartlink-rust` following **Yash Parmar**'s report on `smartlink-python v0.4.2-beta.1` and discovered the same class of gap — Rust's `sample_http_download()`, `adaptive_capacity_sample()`, `check_captive_portal_http()`, and `TcpProbe` previously did not bind to the target interface.
+- Added `validate_interface()` / `is_valid_ifname()` and `connect_bound_tcp()` (`libc::setsockopt(SO_BINDTODEVICE)` with RAII fd cleanup, supporting **IPv4 and IPv6**). Probes **fail closed** with 0 bytes consumed when an interface is invalid, missing, down, has no carrier, or cannot be bound.
+- Updated `sample_http_download()` (`https://` now passes strict `curl --interface if!<iface>`), `adaptive_capacity_sample()`, `check_captive_portal_http()`, `ReachabilityProbe::probe_on_interface_sync()`, and `TcpProbe` to bind strictly to the target interface.
+- Updated `smartlink-daemon` (`state.rs`) to validate interfaces, require non-empty `p.interface`, track per-connection capacity intervals, run a bound captive check before capacity sampling, and pass `Some(iface)` to every probe.
+- Added bracketed IPv6 URL parsing and non-2xx/3xx status rejection on capacity downloads.
+
+### Added
+
+- Isolated Linux network-namespace integration tests (`crates/smartlink-monitor/tests/interface_binding.rs`) verifying zero cross-interface leakage, IPv4/IPv6 bound probes, redirect rejection, and strict `curl --interface if!` behavior.
+
 ## [0.2.0-beta.1] — 2026-12-25
 
 ### Added

@@ -68,7 +68,10 @@ pub fn build_ui(app: &Application) {
     stack.add_titled(settings.widget(), Some("settings"), "Settings");
 
     if let Ok(page) = std::env::var("SMARTLINK_INITIAL_PAGE") {
-        if matches!(page.as_str(), "dashboard" | "networks" | "analytics" | "settings") {
+        if matches!(
+            page.as_str(),
+            "dashboard" | "networks" | "analytics" | "settings"
+        ) {
             stack.set_visible_child_name(&page);
         }
     }

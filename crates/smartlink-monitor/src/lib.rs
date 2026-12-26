@@ -6,8 +6,9 @@ pub mod quality;
 
 pub use error::{MonitorError, Result};
 pub use probe::{
-    adaptive_capacity_sample, check_captive_portal_http, needs_confirmation_sample,
-    parse_captive_status_line, parse_endpoint, sample_http_download, CapacitySample, MockProbe,
-    ReachabilityProbe, TcpProbe,
+    adaptive_capacity_sample, check_captive_portal_http, connect_bound_tcp, is_valid_ifname,
+    needs_confirmation_sample, parse_captive_status_line, parse_endpoint, sample_http_download,
+    validate_interface, validate_interface_in, CapacitySample, MockProbe, ReachabilityProbe,
+    TcpProbe,
 };
 pub use quality::QualityMonitor;

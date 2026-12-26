@@ -29,7 +29,7 @@ pub struct DaemonState {
     pub last_decision_detail: String,
     pub suspended: bool,
     pub probes_paused: bool,
-    pub last_capacity_probe_at: Option<Instant>,
+    pub last_capacity_probe_at: HashMap<Uuid, Instant>,
     pub shutdown: Arc<Notify>,
     pub shutting_down: bool,
 }
@@ -66,7 +66,7 @@ impl DaemonState {
             last_decision_detail: String::new(),
             suspended: false,
             probes_paused: false,
-            last_capacity_probe_at: None,
+            last_capacity_probe_at: HashMap::new(),
             shutdown,
             shutting_down: false,
         }
@@ -148,42 +148,81 @@ impl DaemonState {
                 map.insert(p.id, m);
                 continue;
             }
+            let Some(iface) = p.interface.as_deref().filter(|s| !s.is_empty()) else {
+                let mut m = NetworkMeasurement::new(p.id);
+                m.reachability = smartlink_core::ReachabilityState::NoRoute;
+                m.is_capacity_estimate = false;
+                m.notes = "no network interface assigned; refusing unbound probe".into();
+                map.insert(p.id, m);
+                continue;
+            };
+            if let Err(reason) = smartlink_monitor::validate_interface(iface) {
+                let mut m = NetworkMeasurement::new(p.id);
+                m.interface = Some(iface.to_string());
+                m.reachability = smartlink_core::ReachabilityState::NoRoute;
+                m.is_capacity_estimate = false;
+                m.notes = reason;
+                map.insert(p.id, m);
+                continue;
+            }
+            let capacity_due = self.last_capacity_probe_at.get(&p.id).is_none_or(|t| {
+                t.elapsed().as_secs_f64()
+                    >= self
+                        .config
+                        .monitoring
+                        .capacity_sample_interval_seconds
+                        .max(1.0)
+            });
             let mut m = if !vpn_active
                 && !(p.is_limited() && self.config.monitoring.minimize_tests_on_limited)
-                && self.last_capacity_probe_at.is_none_or(|t| {
-                    t.elapsed().as_secs_f64()
-                        >= self
-                            .config
-                            .monitoring
-                            .capacity_sample_interval_seconds
-                            .max(1.0)
-                }) {
-                self.last_capacity_probe_at = Some(Instant::now());
+                && capacity_due
+            {
+                self.last_capacity_probe_at.insert(p.id, Instant::now());
                 let url = std::env::var("SMARTLINK_CAPACITY_URL")
                     .unwrap_or_else(|_| "https://speed.cloudflare.com/__down?bytes=2000000".into());
-                let cap = self.config.monitoring.capacity_sample_max_bytes;
-                let sample = smartlink_monitor::adaptive_capacity_sample(
-                    &url,
-                    cap,
-                    cap.saturating_mul(3).min(512_000),
-                    p.is_limited(),
-                    self.config.switching.min_acceptable_mbps,
-                    self.config.switching.recovery_threshold_mbps,
-                    std::time::Duration::from_secs(10),
+                let captive_url = std::env::var("SMARTLINK_CAPTIVE_URL")
+                    .unwrap_or_else(|_| "http://connectivitycheck.gstatic.com/generate_204".into());
+                let captive = smartlink_monitor::check_captive_portal_http(
+                    &captive_url,
+                    Some(iface),
+                    std::time::Duration::from_secs(3),
                 );
-                let mut meas = NetworkMeasurement::new(p.id);
-                meas.interface = p.interface.clone();
-                meas.download_mbps = sample.download_mbps;
-                meas.latency_ms = sample.latency_ms;
-                meas.reachability = sample.reachability;
-                meas.is_capacity_estimate = sample.download_mbps.is_some();
-                meas.bytes_consumed_by_test = sample.bytes_consumed;
-                meas.notes = sample.notes;
-                self.monitor.record(meas)
+                if captive != smartlink_core::ReachabilityState::Ok {
+                    let mut meas = NetworkMeasurement::new(p.id);
+                    meas.interface = Some(iface.to_string());
+                    meas.reachability = captive;
+                    meas.is_capacity_estimate = false;
+                    meas.bytes_consumed_by_test = 0;
+                    meas.notes = format!(
+                        "bound captive/reachability check failed ({captive:?}); capacity sample skipped"
+                    );
+                    self.monitor.record(meas)
+                } else {
+                    let cap = self.config.monitoring.capacity_sample_max_bytes;
+                    let sample = smartlink_monitor::adaptive_capacity_sample(
+                        &url,
+                        cap,
+                        cap.saturating_mul(3).min(512_000),
+                        Some(iface),
+                        p.is_limited(),
+                        self.config.switching.min_acceptable_mbps,
+                        self.config.switching.recovery_threshold_mbps,
+                        std::time::Duration::from_secs(10),
+                    );
+                    let mut meas = NetworkMeasurement::new(p.id);
+                    meas.interface = Some(iface.to_string());
+                    meas.download_mbps = sample.download_mbps;
+                    meas.latency_ms = sample.latency_ms;
+                    meas.reachability = sample.reachability;
+                    meas.is_capacity_estimate = sample.download_mbps.is_some();
+                    meas.bytes_consumed_by_test = sample.bytes_consumed;
+                    meas.notes = sample.notes;
+                    self.monitor.record(meas)
+                }
             } else {
                 self.monitor.probe_reachability(
                     p.id,
-                    p.interface.clone(),
+                    Some(iface.to_string()),
                     "1.1.1.1",
                     443,
                     std::time::Duration::from_secs(2),

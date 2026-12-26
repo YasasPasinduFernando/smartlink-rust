@@ -2,7 +2,7 @@
 
 **Intelligent Network Manager for Linux** — background daemon, Unix IPC CLI, and native GTK4 desktop client + StatusNotifierItem tray written in Rust.
 
-Current release: **`v0.2.0-beta.1`** (pre-release).
+Current release: **`v0.2.1-beta.1`** (pre-release).
 For the Python / PySide6 reference implementation, see [smartlink-python](https://github.com/YasasPasinduFernando/smartlink-python).
 
 > [!NOTE]
@@ -38,7 +38,8 @@ smartlink-gui (GTK4 + ksni tray) / smartlink (CLI)
 
 - **Ultra-lightweight daemon:** `8.24 MiB` median idle `VmRSS`, `0.000%` idle CPU (10 s), `162.3 ms` median cold start to IPC socket, `4.71 ms` CLI round-trip.
 - **Direct NetworkManager D-Bus (`zbus`):** automatic `connection.metered` detection (`NM_METERED_YES` / `NM_METERED_GUESS_YES`) and safe `deactivate_active()` skipping VPN/bridge/loopback.
-- **Payload-timed HTTP capacity sampling:** pure-std `http://` range-download sampler (and `curl` write-out fallback for `https://`) with adaptive near-threshold confirmation (`needs_confirmation_sample`) and strict `http`/`https` scheme validation.
+- **Strict interface-bound probing:** TCP reachability, captive-portal checks, and HTTP/HTTPS capacity samples validate the target interface via sysfs and bind strictly via `SO_BINDTODEVICE` (`curl --interface if!<iface>` for HTTPS; IPv4 & IPv6 supported). Invalid, missing, down, disconnected (`carrier=0`), or unbindable interfaces **fail closed** with 0 bytes consumed and never fall back to another route *(audited and fixed following Yash Parmar's report on `smartlink-python v0.4.2-beta.1`)*. Hostname DNS resolution uses the OS resolver; pass IP literals for strict per-interface DNS isolation.
+- **Payload-timed HTTP capacity sampling:** pure-std `http://` range-download sampler (and strict-bound `curl` write-out fallback for `https://`) with adaptive near-threshold confirmation (`needs_confirmation_sample`), redirect/non-2xx rejection, and strict `http`/`https` scheme validation.
 - **Captive portal detection:** zero-dependency redirect-free `generate_204`-style HTTP check.
 - **Single-adapter probe guard:** non-simulation daemon ticks probe only the active profile (or distinct UP interfaces on multi-interface hosts).
 - **VPN & standby-leak protection:** read-only `smartlink-network::routing` inspection pauses auto-switching when a VPN owns a default route and surfaces status in `smartlink doctor`.
@@ -79,6 +80,10 @@ cargo build --release -p smartlink-daemon -p smartlink-cli
 cargo build --release -p smartlink-gui
 ./target/release/smartlink-gui
 ```
+
+## Credits
+
+Thanks to **Yash Parmar** for reporting the interface-binding bug in `smartlink-python v0.4.2-beta.1`, which prompted the cross-repo audit and strict binding fix in `smartlink-rust`.
 
 ## License
 
